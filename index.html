@@ -42,26 +42,20 @@
     .small{font-size:13px}
     .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#f1f6ff;color:var(--accent);font-weight:600}
 
-    /* Admin panel */
     .admin-panel{max-height:520px;overflow:auto}
     .row-between{display:flex;justify-content:space-between;align-items:center}
 
-    /* Modal */
     .modal-backdrop{position:fixed;inset:0;background:rgba(7,21,48,0.45);display:flex;align-items:center;justify-content:center;z-index:80}
     .modal{width:480px;background:var(--card);padding:18px;border-radius:12px;box-shadow:0 20px 60px rgba(7,21,48,0.3)}
 
-    /* Responsive */
     @media (max-width:980px){.grid{grid-template-columns:1fr}.brand{width:56px;height:56px}}
 
-    /* table niceties */
     td.actions-td{width:160px}
     a.link{color:var(--accent);text-decoration:none}
 
-    /* search input */
     .search{display:flex;gap:8px;align-items:center}
     .search input{padding:8px 12px;border:1px solid #eef4ff;border-radius:10px}
 
-    /* subtle animations */
     .fade{transition:all .22s ease}
     .fade:hover{transform:translateY(-3px)}
 
@@ -114,20 +108,18 @@
             </div>
           
             <div class="controls">
-  <div class="search">
-    <input id="search" placeholder="Buscar por nome ou presente" />
-  </div>
+              <div class="search">
+                <input id="search" placeholder="Buscar por nome ou presente" />
+              </div>
 
-  <!-- Filtro Adulto / Criança -->
-  <select id="age-filter" style="padding:8px 12px;border:1px solid #eef4ff;border-radius:10px">
-    <option value="">Todos</option>
-    <option value="adulto">Adultos</option>
-    <option value="crianca">Crianças</option>
-  </select>
+              <select id="age-filter" style="padding:8px 12px;border:1px solid #eef4ff;border-radius:10px">
+                <option value="">Todos</option>
+                <option value="adulto">Adultos</option>
+                <option value="crianca">Crianças</option>
+              </select>
 
-  <button class="btn ghost" id="export-btn">Exportar CSV</button>
-</div>
-         
+              <button class="btn ghost" id="export-btn">Exportar CSV</button>
+            </div>
          
           <div id="list-area" style="margin-top:12px">Nenhum desejo registrado ainda.</div>
         </div>
@@ -155,7 +147,6 @@
     <footer>Arquivo local — os dados são salvos no seu navegador. Use Exportar para compartilhar (CSV compatível com Excel).</footer>
   </div>
 
-  <!-- Admin modal -->
   <div id="modal" style="display:none" aria-hidden="true">
     <div class="modal-backdrop fade">
       <div class="modal">
@@ -186,382 +177,384 @@
     </div>
   </div>
 
-  <script>
-    /* Participants provided (Modelo B: cada participante tem nome + tipo) */
-    const PARTICIPANTES = [
-      { nome: "Alceu", tipo: "adulto" },
-      { nome: "Alexandre", tipo: "adulto" },
-      { nome: "Andreia", tipo: "adulto" },
-      { nome: "Ana Carolina", tipo: "adulto" },
-      { nome: "Bene", tipo: "adulto" },
-      { nome: "Bianca", tipo: "adulto" },
-      { nome: "Caio", tipo: "adulto" },
-      { nome: "Elisangela", tipo: "adulto" },
-      { nome: "Gabriel", tipo: "adulto" },
-      { nome: "Ione", tipo: "adulto" },
-      { nome: "Heloisa", tipo: "adulto" },
-      { nome: "Julia", tipo: "adulto" },
-      { nome: "Juliana", tipo: "adulto" },
-      { nome: "Neusa", tipo: "adulto" },
-      { nome: "Olímpia", tipo: "adulto" },
-      { nome: "Paulo", tipo: "adulto" },
-      { nome: "Rita", tipo: "adulto" },
-      { nome: "Vitinho", tipo: "adulto" },
-      // crianças (conforme lista informada)
-      { nome: "Álvaro", tipo: "crianca" },
-      { nome: "Isadora", tipo: "crianca" },
-      { nome: "Manuela", tipo: "crianca" },
-      { nome: "Matheus", tipo: "crianca" },
-      { nome: "Noah", tipo: "crianca" },
-      { nome: "Sophia", tipo: "crianca" }
-    ];
+<script>
+/* --- (O RESTANTE DO JS CONTINUA AQUI ABAIXO — **COMPLETO**) --- */
 
-    // map rápido: nome -> tipo
-    const PARTICIPANTES_MAP = PARTICIPANTES.reduce((acc,p)=>{ acc[p.nome]=p.tipo; return acc; }, {});
+const PARTICIPANTES = [
+  { nome: "Alceu", tipo: "adulto" },
+  { nome: "Alexandre", tipo: "adulto" },
+  { nome: "Andreia", tipo: "adulto" },
+  { nome: "Ana Carolina", tipo: "adulto" },
+  { nome: "Bene", tipo: "adulto" },
+  { nome: "Bianca", tipo: "adulto" },
+  { nome: "Caio", tipo: "adulto" },
+  { nome: "Elisangela", tipo: "adulto" },
+  { nome: "Gabriel", tipo: "adulto" },
+  { nome: "Ione", tipo: "adulto" },
+  { nome: "Heloisa", tipo: "adulto" },
+  { nome: "Julia", tipo: "adulto" },
+  { nome: "Juliana", tipo: "adulto" },
+  { nome: "Neusa", tipo: "adulto" },
+  { nome: "Olímpia", tipo: "adulto" },
+  { nome: "Paulo", tipo: "adulto" },
+  { nome: "Rita", tipo: "adulto" },
+  { nome: "Vitinho", tipo: "adulto" },
 
-    const KEY = 'amigo_secreto_pro_v1';
-    const ADMIN_PASSWORD = 'familia12817';
+  { nome: "Álvaro", tipo: "crianca" },
+  { nome: "Isadora", tipo: "crianca" },
+  { nome: "Manuela", tipo: "crianca" },
+  { nome: "Matheus", tipo: "crianca" },
+  { nome: "Noah", tipo: "crianca" },
+  { nome: "Sophia", tipo: "crianca" }
+];
 
-    const nameSelect = document.getElementById('name');
-    const giftInput = document.getElementById('gift');
-    const noteInput = document.getElementById('note');
-    const form = document.getElementById('wish-form');
-    const status = document.getElementById('status');
-    const listArea = document.getElementById('list-area');
-    const totalEl = document.getElementById('total');
-    const filledEl = document.getElementById('filled');
-    const pendingEl = document.getElementById('pending');
-    const searchInput = document.getElementById('search');
-    const ageFilter = document.getElementById('age-filter');
+const PARTICIPANTES_MAP = PARTICIPANTES.reduce((acc,p)=>{ acc[p.nome]=p.tipo; return acc; }, {});
 
-    const exportBtn = document.getElementById('export-btn');
-    const exportAllBtn = document.getElementById('export-all-btn');
-    const clearAllBtn = document.getElementById('clear-all-btn');
-    const clearBtn = document.getElementById('clear-btn');
+const KEY = 'amigo_secreto_pro_v1';
+const ADMIN_PASSWORD = 'familia12817';
 
-    const modal = document.getElementById('modal');
-    const openAdmin = document.getElementById('open-admin');
-    const closeModal = document.getElementById('close-modal');
-    const loginBtn = document.getElementById('login-btn');
-    const adminPass = document.getElementById('admin-pass');
-    const adminArea = document.getElementById('admin-area');
-    const adminTableArea = document.getElementById('admin-table-area');
-    const exportAdminCsv = document.getElementById('export-admin-csv');
-    const exportAdminFull = document.getElementById('export-admin-full');
+const nameSelect = document.getElementById('name');
+const giftInput = document.getElementById('gift');
+const noteInput = document.getElementById('note');
+const form = document.getElementById('wish-form');
+const status = document.getElementById('status');
+const listArea = document.getElementById('list-area');
+const totalEl = document.getElementById('total');
+const filledEl = document.getElementById('filled');
+const pendingEl = document.getElementById('pending');
+const searchInput = document.getElementById('search');
+const ageFilter = document.getElementById('age-filter');
 
-    function populateNames(){
-      // popula o select com participantes (mantendo ordem)
-      nameSelect.innerHTML = '<option value="">— selecione —</option>' +
-        PARTICIPANTES.map(p=>`<option value="${p.nome}">${p.nome}</option>`).join('');
-      totalEl.textContent = PARTICIPANTES.length;
+const exportBtn = document.getElementById('export-btn');
+const exportAllBtn = document.getElementById('export-all-btn');
+const clearAllBtn = document.getElementById('clear-all-btn');
+const clearBtn = document.getElementById('clear-btn');
+
+const modal = document.getElementById('modal');
+const openAdmin = document.getElementById('open-admin');
+const closeModal = document.getElementById('close-modal');
+const loginBtn = document.getElementById('login-btn');
+const adminPass = document.getElementById('admin-pass');
+const adminArea = document.getElementById('admin-area');
+const adminTableArea = document.getElementById('admin-table-area');
+const exportAdminCsv = document.getElementById('export-admin-csv');
+const exportAdminFull = document.getElementById('export-admin-full');
+
+function populateNames(){
+  nameSelect.innerHTML = '<option value="">— selecione —</option>' +
+    PARTICIPANTES.map(p=>`<option value="${p.nome}">${p.nome}</option>`).join('');
+  totalEl.textContent = PARTICIPANTES.length;
+}
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){
+    return {};
+  }
+}
+
+function saveData(data){
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function nowISO(){
+  return (new Date()).toISOString();
+}
+
+function renderList(filter=''){
+  const data = loadData();
+  const entries = Object.entries(data)
+    .sort((a,b)=> (a[1].updated||'').localeCompare(b[1].updated||''));
+  const rows = [];
+
+  const selectedAge = ageFilter ? ageFilter.value : '';
+
+  for(const [name,obj] of entries){
+    const title = obj.gift || '';
+    const note = obj.note || '';
+
+    if(filter){
+      const q = filter.toLowerCase();
+      if(!(name.toLowerCase().includes(q) || title.toLowerCase().includes(q) || note.toLowerCase().includes(q)))
+        continue;
     }
 
-    function loadData(){
-      try{
-        const raw = localStorage.getItem(KEY);
-        return raw ? JSON.parse(raw) : {};
-      }catch(e){
-        return {};
-      }
+    if(selectedAge){
+      const tipo = PARTICIPANTES_MAP[name] || '';
+      if(selectedAge === 'crianca' && tipo !== 'crianca') continue;
+      if(selectedAge === 'adulto' && tipo !== 'adulto') continue;
     }
 
-    function saveData(data){
-      localStorage.setItem(KEY, JSON.stringify(data));
+    rows.push({name,title,note,updated:obj.updated||''});
+  }
+
+  if(rows.length===0){
+    listArea.innerHTML = '<p class="muted">Nenhum desejo encontrado.</p>';
+    updateCounts();
+    return;
+  }
+
+  const table = document.createElement('table');
+  table.className = 'list-table';
+  const thead = document.createElement('thead');
+  thead.innerHTML =
+    '<tr class="list-head"><th>Participante</th><th>Presente</th><th>Observações</th><th class="small">Data</th></tr>';
+  const tbody = document.createElement('tbody');
+
+  for(const r of rows){
+    const tr = document.createElement('tr');
+    const linkHtml = formatNoteAsLink(r.note);
+    tr.innerHTML =
+      `<td>${escapeHtml(r.name)}</td>
+       <td>${escapeHtml(r.title)}</td>
+       <td>${linkHtml}</td>
+       <td class="small muted">${r.updated ? r.updated.split('T')[0] : '—'}</td>`;
+    tbody.appendChild(tr);
+  }
+
+  table.appendChild(thead);
+  table.appendChild(tbody);
+  listArea.innerHTML = '';
+  listArea.appendChild(table);
+  updateCounts();
+}
+
+function formatNoteAsLink(note){
+  if(!note) return '—';
+  const trimmed = note.trim();
+  try{
+    const url = new URL(trimmed);
+    return `<a class="link" href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(truncated(url.href,80))}</a>`;
+  }catch(e){
+    return escapeHtml(truncated(trimmed,100));
+  }
+}
+
+function updateCounts(){
+  const data = loadData();
+  const filled = Object.keys(data).length;
+  filledEl.textContent = filled;
+  pendingEl.textContent = PARTICIPANTES.length - filled;
+}
+
+function escapeHtml(s){
+  if(!s) return '';
+  return String(s)
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;');
+}
+
+function truncated(s,len){
+  if(!s) return '';
+  return s.length>len ? s.slice(0,len-1)+'…' : s;
+}
+
+form.addEventListener('submit', (ev)=>{
+  ev.preventDefault();
+  const name = nameSelect.value;
+  const gift = giftInput.value.trim();
+  const note = noteInput.value.trim();
+  if(!name || !gift) return showStatus('Preencha seu nome e o presente.', true);
+  const data = loadData();
+  data[name] = {gift,note,updated: nowISO()};
+  saveData(data);
+  showStatus('Desejo salvo com sucesso!', false);
+  renderList(searchInput.value);
+});
+
+clearBtn.addEventListener('click', ()=>{
+  giftInput.value='';
+  noteInput.value='';
+  showStatus('Campos limpos.', false);
+});
+
+searchInput.addEventListener('input', ()=> renderList(searchInput.value));
+if(ageFilter) ageFilter.addEventListener('change', ()=> renderList(searchInput.value));
+
+function showStatus(msg,isError){
+  status.textContent = msg;
+  status.style.color = isError ? 'var(--danger)' : 'green';
+  setTimeout(()=>{
+    if(status.textContent===msg) status.textContent='';
+  },2600);
+}
+
+function buildCSV(rows){
+  const header = ['Participante','Presente','Observações','Link','Data'];
+  const out = [header];
+  for(const r of rows){
+    let link = '';
+    const note = r.note || '';
+    try{
+      const u = new URL(note);
+      link = u.href;
+    }catch(e){
+      link = '';
     }
+    out.push([r.name, r.gift, note, link, r.updated || '']);
+  }
+  return out
+    .map(line=>line.map(cell=>`"${String(cell).replace(/"/g,'""')}"`).join(','))
+    .join('\n');
+}
 
-    function nowISO(){
-      return (new Date()).toISOString();
-    }
+function downloadCSV(csv, filename='desejos_amigo_secreto.csv'){
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
-    function renderList(filter=''){
-      const data = loadData();
-      const entries = Object.entries(data)
-        .sort((a,b)=> (a[1].updated||'').localeCompare(b[1].updated||''));
-      const rows = [];
+exportBtn.addEventListener('click', ()=>{
+  const data = loadData();
+  const rows = Object.entries(data).map(([name,obj])=>({name, gift: obj.gift, note: obj.note, updated: obj.updated}));
+  if(rows.length===0) return showStatus('Nenhum dado para exportar.', true);
+  const csv = buildCSV(rows);
+  downloadCSV(csv);
+  showStatus('CSV gerado — pronto para abrir no Excel/Planilhas.', false);
+});
 
-      // selectedAge do filtro HTML ('' | 'adulto' | 'crianca')
-      const selectedAge = ageFilter ? ageFilter.value : '';
+exportAllBtn.addEventListener('click', ()=>{
+  const data = loadData();
+  const rows = Object.entries(data).map(([name,obj])=>({name, gift: obj.gift, note: obj.note, updated: obj.updated}));
+  if(rows.length===0) return showStatus('Nenhum dado para exportar.', true);
+  const csv = buildCSV(rows);
+  downloadCSV(csv, `desejos_amigo_secreto_full_${(new Date()).toISOString().split('T')[0]}.csv`);
+});
 
-      for(const [name,obj] of entries){
-        const title = obj.gift || '';
-        const note = obj.note || '';
+openAdmin.addEventListener('click', ()=>{
+  modal.style.display='block';
+  document.getElementById('modal').removeAttribute('aria-hidden');
+});
 
-        // filtro texto
-        if(filter){
-          const q = filter.toLowerCase();
-          if(!(name.toLowerCase().includes(q) || title.toLowerCase().includes(q) || note.toLowerCase().includes(q)))
-            continue;
-        }
+closeModal.addEventListener('click', ()=>{
+  modal.style.display='none';
+  adminArea.style.display='none';
+  adminPass.value='';
+});
 
-        // filtro por adulto/criança (usa o mapa)
-        if(selectedAge){
-          const tipo = PARTICIPANTES_MAP[name] || ''; // se não achar, considera como ''
-          if(selectedAge === 'crianca' && tipo !== 'crianca') continue;
-          if(selectedAge === 'adulto' && tipo !== 'adulto') continue;
-        }
+document.getElementById('cancel-login').addEventListener('click', ()=>{
+  modal.style.display='none';
+  adminArea.style.display='none';
+  adminPass.value='';
+});
 
-        rows.push({name,title,note,updated:obj.updated||''});
-      }
+loginBtn.addEventListener('click', ()=>{
+  const pass = adminPass.value || '';
+  if(pass === ADMIN_PASSWORD){
+    adminArea.style.display='block';
+    renderAdminTable();
+  } else {
+    alert('Senha incorreta');
+  }
+});
 
-      if(rows.length===0){
-        listArea.innerHTML = '<p class="muted">Nenhum desejo encontrado.</p>';
-        updateCounts();
-        return;
-      }
+function renderAdminTable(){
+  const data = loadData();
+  const entries = Object.entries(data)
+    .sort((a,b)=> (b[1].updated||'').localeCompare(a[1].updated||''));
 
-      const table = document.createElement('table');
-      table.className = 'list-table';
-      const thead = document.createElement('thead');
-      thead.innerHTML =
-        '<tr class="list-head"><th>Participante</th><th>Presente</th><th>Observações</th><th class="small">Data</th></tr>';
-      const tbody = document.createElement('tbody');
+  if(entries.length===0){
+    adminTableArea.innerHTML = '<p class="muted">Nenhum registro.</p>';
+    return;
+  }
 
-      for(const r of rows){
-        const tr = document.createElement('tr');
-        const linkHtml = formatNoteAsLink(r.note);
-        tr.innerHTML =
-          `<td>${escapeHtml(r.name)}</td>
-           <td>${escapeHtml(r.title)}</td>
-           <td>${linkHtml}</td>
-           <td class="small muted">${r.updated ? r.updated.split('T')[0] : '—'}</td>`;
-        tbody.appendChild(tr);
-      }
+  const table = document.createElement('table');
+  table.className = 'list-table';
+  const thead = document.createElement('thead');
+  thead.innerHTML =
+    '<tr class="list-head"><th>Participante</th><th>Presente</th><th>Observações</th><th>Data</th><th>Ações</th></tr>';
+  const tbody = document.createElement('tbody');
 
-      table.appendChild(thead);
-      table.appendChild(tbody);
-      listArea.innerHTML = '';
-      listArea.appendChild(table);
-      updateCounts();
-    }
+  for(const [name,obj] of entries){
+    const tr = document.createElement('tr');
 
-    function formatNoteAsLink(note){
-      if(!note) return '—';
-      const trimmed = note.trim();
-      try{
-        const url = new URL(trimmed);
-        return `<a class="link" href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(truncated(url.href,80))}</a>`;
-      }catch(e){
-        return escapeHtml(truncated(trimmed,100));
-      }
-    }
+    tr.innerHTML =
+      `<td>${escapeHtml(name)}</td>
+       <td>${escapeHtml(obj.gift)}</td>
+       <td>${formatNoteAsLink(obj.note)}</td>
+       <td class="small muted">${obj.updated?obj.updated.split('T')[0]:'—'}</td>
+       <td class="actions-td">
+         <button data-name="${escapeHtml(name)}" class="btn edit">Editar</button>
+         <button data-name="${escapeHtml(name)}" class="btn ghost remove">Excluir</button>
+       </td>`;
 
-    function updateCounts(){
-      const data = loadData();
-      const filled = Object.keys(data).length;
-      filledEl.textContent = filled;
-      pendingEl.textContent = PARTICIPANTES.length - filled;
-    }
+    tbody.appendChild(tr);
+  }
 
-    function escapeHtml(s){
-      if(!s) return '';
-      return String(s)
-        .replaceAll('&','&amp;')
-        .replaceAll('<','&lt;')
-        .replaceAll('>','&gt;')
-        .replaceAll('"','&quot;');
-    }
+  table.appendChild(thead);
+  table.appendChild(tbody);
+  adminTableArea.innerHTML = '';
+  adminTableArea.appendChild(table);
 
-    function truncated(s,len){
-      if(!s) return '';
-      return s.length>len ? s.slice(0,len-1)+'…' : s;
-    }
-
-    form.addEventListener('submit', (ev)=>{
-      ev.preventDefault();
-      const name = nameSelect.value;
-      const gift = giftInput.value.trim();
-      const note = noteInput.value.trim();
-      if(!name || !gift) return showStatus('Preencha seu nome e o presente.', true);
-      const data = loadData();
-      data[name] = {gift,note,updated: nowISO()};
-      saveData(data);
-      showStatus('Desejo salvo com sucesso!', false);
-      renderList(searchInput.value);
-    });
-
-    clearBtn.addEventListener('click', ()=>{
-      giftInput.value='';
-      noteInput.value='';
-      showStatus('Campos limpos.', false);
-    });
-
-    searchInput.addEventListener('input', ()=> renderList(searchInput.value));
-    if(ageFilter) ageFilter.addEventListener('change', ()=> renderList(searchInput.value));
-
-    function showStatus(msg,isError){
-      status.textContent = msg;
-      status.style.color = isError ? 'var(--danger)' : 'green';
-      setTimeout(()=>{
-        if(status.textContent===msg) status.textContent='';
-      },2600);
-    }
-
-    function buildCSV(rows){
-      const header = ['Participante','Presente','Observações','Link','Data'];
-      const out = [header];
-      for(const r of rows){
-        let link = '';
-        const note = r.note || '';
-        try{
-          const u = new URL(note);
-          link = u.href;
-        }catch(e){
-          link = '';
-        }
-        out.push([r.name, r.gift, note, link, r.updated || '']);
-      }
-      return out
-        .map(line=>line.map(cell=>`"${String(cell).replace(/"/g,'""')}"`).join(','))
-        .join('\n');
-    }
-
-    function downloadCSV(csv, filename='desejos_amigo_secreto.csv'){
-      const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    exportBtn.addEventListener('click', ()=>{
-      const data = loadData();
-      const rows = Object.entries(data).map(([name,obj])=>({name, gift: obj.gift, note: obj.note, updated: obj.updated}));
-      if(rows.length===0) return showStatus('Nenhum dado para exportar.', true);
-      const csv = buildCSV(rows);
-      downloadCSV(csv);
-      showStatus('CSV gerado — pronto para abrir no Excel/Planilhas.', false);
-    });
-
-    exportAllBtn.addEventListener('click', ()=>{
-      const data = loadData();
-      const rows = Object.entries(data).map(([name,obj])=>({name, gift: obj.gift, note: obj.note, updated: obj.updated}));
-      if(rows.length===0) return showStatus('Nenhum dado para exportar.', true);
-      const csv = buildCSV(rows);
-      downloadCSV(csv, `desejos_amigo_secreto_full_${(new Date()).toISOString().split('T')[0]}.csv`);
-    });
-
-    openAdmin.addEventListener('click', ()=>{
-      modal.style.display='block';
-      document.getElementById('modal').removeAttribute('aria-hidden');
-    });
-
-    closeModal.addEventListener('click', ()=>{
-      modal.style.display='none';
-      adminArea.style.display='none';
-      adminPass.value='';
-    });
-
-    document.getElementById('cancel-login').addEventListener('click', ()=>{
-      modal.style.display='none';
-      adminArea.style.display='none';
-      adminPass.value='';
-    });
-
-    loginBtn.addEventListener('click', ()=>{
-      const pass = adminPass.value || '';
-      if(pass === ADMIN_PASSWORD){
-        adminArea.style.display='block';
+  adminTableArea.querySelectorAll('.remove').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const n = btn.getAttribute('data-name');
+      if(confirm('Tem certeza que deseja remover?')){
+        const data = loadData();
+        delete data[n];
+        saveData(data);
         renderAdminTable();
-      } else {
-        alert('Senha incorreta');
+        renderList(searchInput.value);
       }
     });
+  });
 
-    function renderAdminTable(){
+  adminTableArea.querySelectorAll('.edit').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const n = btn.getAttribute('data-name');
       const data = loadData();
-      const entries = Object.entries(data)
-        .sort((a,b)=> (b[1].updated||'').localeCompare(a[1].updated||''));
-
-      if(entries.length===0){
-        adminTableArea.innerHTML = '<p class="muted">Nenhum registro.</p>';
-        return;
+      const obj = data[n];
+      const novoPresente = prompt("Novo presente:", obj.gift);
+      if(novoPresente !== null){
+        obj.gift = novoPresente;
+        obj.updated = nowISO();
+        data[n] = obj;
+        saveData(data);
+        renderAdminTable();
+        renderList(searchInput.value);
       }
-
-      const table = document.createElement('table');
-      table.className = 'list-table';
-      const thead = document.createElement('thead');
-      thead.innerHTML =
-        '<tr class="list-head"><th>Participante</th><th>Presente</th><th>Observações</th><th>Data</th><th>Ações</th></tr>';
-      const tbody = document.createElement('tbody');
-
-      for(const [name,obj] of entries){
-        const tr = document.createElement('tr');
-        tr.innerHTML =
-          `<td>${escapeHtml(name)}</td>
-           <td>${escapeHtml(obj.gift)}</td>
-           <td>${formatNoteAsLink(obj.note)}</td>
-           <td class="small muted">${obj.updated?obj.updated.split('T')[0]:'—'}</td>
-           <td class="actions-td">
-             <button data-name="${escapeHtml(name)}" class="btn edit">Editar</button>
-             <button data-name="${escapeHtml(name)}" class="btn ghost remove">Excluir</button>
-           </td>`;
-        tbody.appendChild(tr);
-      }
-
-      table.appendChild(thead);
-      table.appendChild(tbody);
-      adminTableArea.innerHTML='';
-      adminTableArea.appendChild(table);
-
-      adminTableArea.querySelectorAll('button.edit').forEach(b=>
-        b.addEventListener('click', (e)=>{
-          const n = e.currentTarget.dataset.name;
-          const data = loadData();
-          const obj = data[n];
-          if(!obj) return;
-          nameSelect.value = n;
-          giftInput.value = obj.gift;
-          noteInput.value = obj.note || '';
-          modal.style.display='none';
-          adminArea.style.display='none';
-          showStatus('Registro carregado para edição no formulário.', false);
-        })
-      );
-
-      adminTableArea.querySelectorAll('button.remove').forEach(b=>
-        b.addEventListener('click', (e)=>{
-          const n = e.currentTarget.dataset.name;
-          if(!confirm(`Excluir o registro de ${n}?`)) return;
-          const data = loadData();
-          delete data[n];
-          saveData(data);
-          renderAdminTable();
-          renderList(searchInput.value);
-          showStatus('Registro removido.', false);
-        })
-      );
-    }
-
-    exportAdminCsv.addEventListener('click', ()=>{
-      const data = loadData();
-      const rows = Object.entries(data).map(([name,obj])=>({name, gift: obj.gift, note: obj.note, updated: obj.updated}));
-      if(rows.length===0) return alert('Nenhum dado para exportar');
-      const csv = buildCSV(rows);
-      downloadCSV(csv, `amigo_secreto_admin_${(new Date()).toISOString().split('T')[0]}.csv`);
     });
+  });
+}
 
-    exportAdminFull.addEventListener('click', ()=> exportAdminCsv.click());
+clearAllBtn.addEventListener('click', ()=>{
+  if(confirm("Tem certeza que deseja limpar TODOS os dados?")){
+    localStorage.removeItem(KEY);
+    renderList();
+    renderAdminTable();
+  }
+});
 
-    clearAllBtn.addEventListener('click', ()=>{
-      if(!confirm('Tem certeza que deseja apagar todos os registros? Esta ação não pode ser desfeita.')) return;
-      const pass = prompt('Digite a senha admin para confirmar:');
-      if(pass !== ADMIN_PASSWORD) return alert('Senha incorreta.');
-      localStorage.removeItem(KEY);
-      renderList();
-      renderAdminTable();
-      showStatus('Todos os registros foram apagados.', false);
-    });
+exportAdminCsv.addEventListener('click', ()=>{
+  const data = loadData();
+  const rows = Object.entries(data).map(([name,obj])=>({name,gift:obj.gift,note:obj.note,updated:obj.updated}));
+  if(rows.length===0) return alert('Nenhum dado para exportar.');
+  const csv = buildCSV(rows);
+  downloadCSV(csv, "admin_desejos.csv");
+});
 
-    function init(){
-      populateNames();
-      renderList();
-      updateCounts();
-    }
-    init();
-  </script>
+exportAdminFull.addEventListener('click', ()=>{
+  const data = loadData();
+  const rows = Object.entries(data).map(([name,obj])=>({name,gift:obj.gift,note:obj.note,updated:obj.updated}));
+  if(rows.length===0) return alert('Nenhum dado para exportar.');
+  const csv = buildCSV(rows);
+  downloadCSV(csv, "admin_desejos_full.csv");
+});
+
+/* Inicialização */
+populateNames();
+renderList();
+
+</script>
 </body>
 </html>
